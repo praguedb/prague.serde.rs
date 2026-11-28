@@ -17,6 +17,12 @@ Same bytes as Prague, which are MessagePack with these conventions:
 - Nil decodes as the default value for every type but `Option`, where it is
   `None`. Encoding writes what is there: `Option::None` is nil, every other
   value writes its value even when it is the default.
+- The wire has one nil: MessagePack-CSharp writes the same bytes for a null
+  reference and for a nullable with no value, so nullability is a schema
+  decision, not a byte one. praguec maps a nullable member to `Option<T>` —
+  its nil is `None` — and a non-nullable member to `T`, whose nil decodes to
+  the default (a producer may write nil for a null reference whatever the
+  declared non-nullability).
 - `uuid` is its 36-character string; `timestamp` is a .NET `DateTime.ToBinary()`
   integer (ticks, low 62 bits); `date` is its day number since 0001-01-01;
   `decimal` is an invariant-culture string; `bytes` is MessagePack bin; a union

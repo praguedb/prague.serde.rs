@@ -113,6 +113,48 @@ impl Decode for i32 {
     }
 }
 
+impl Decode for i16 {
+    fn decode(r: &mut Reader<'_>) -> Result<Self, Error> {
+        nil_default!(r);
+        r.read_i16()
+    }
+}
+
+impl Decode for i8 {
+    fn decode(r: &mut Reader<'_>) -> Result<Self, Error> {
+        nil_default!(r);
+        r.read_i8()
+    }
+}
+
+impl Decode for u8 {
+    fn decode(r: &mut Reader<'_>) -> Result<Self, Error> {
+        nil_default!(r);
+        r.read_u8()
+    }
+}
+
+impl Decode for u16 {
+    fn decode(r: &mut Reader<'_>) -> Result<Self, Error> {
+        nil_default!(r);
+        r.read_u16()
+    }
+}
+
+impl Decode for u32 {
+    fn decode(r: &mut Reader<'_>) -> Result<Self, Error> {
+        nil_default!(r);
+        r.read_u32()
+    }
+}
+
+impl Decode for u64 {
+    fn decode(r: &mut Reader<'_>) -> Result<Self, Error> {
+        nil_default!(r);
+        r.read_u64()
+    }
+}
+
 impl Decode for i64 {
     fn decode(r: &mut Reader<'_>) -> Result<Self, Error> {
         nil_default!(r);
@@ -186,6 +228,44 @@ impl Encode for bool {
 impl Encode for i32 {
     fn encode(&self, w: &mut Writer) {
         w.write_i32(*self);
+    }
+}
+
+impl Encode for i16 {
+    fn encode(&self, w: &mut Writer) {
+        w.write_i64(i64::from(*self));
+    }
+}
+
+impl Encode for i8 {
+    fn encode(&self, w: &mut Writer) {
+        w.write_i64(i64::from(*self));
+    }
+}
+
+// The unsigned family takes write_u64, whose smallest-form choice for these
+// values is the same bytes write_i64 would give: magnitude, not width.
+impl Encode for u8 {
+    fn encode(&self, w: &mut Writer) {
+        w.write_u64(u64::from(*self));
+    }
+}
+
+impl Encode for u16 {
+    fn encode(&self, w: &mut Writer) {
+        w.write_u64(u64::from(*self));
+    }
+}
+
+impl Encode for u32 {
+    fn encode(&self, w: &mut Writer) {
+        w.write_u64(u64::from(*self));
+    }
+}
+
+impl Encode for u64 {
+    fn encode(&self, w: &mut Writer) {
+        w.write_u64(*self);
     }
 }
 

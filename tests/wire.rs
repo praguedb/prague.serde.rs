@@ -189,6 +189,44 @@ fn round_trips() {
 }
 
 #[test]
+fn the_integer_ladder() {
+    // Magnitude, not width: every encoding of 300 reads as 300 at every
+    // width that holds it, and a width that does not hold it errors rather
+    // than truncates.
+    let b = [0xcd, 0x01, 0x2c]; // uint16 form of 300
+    assert_eq!(decode::<u32>(&b).unwrap(), 300);
+    assert_eq!(decode::<i64>(&b).unwrap(), 300);
+    assert_eq!(decode::<u16>(&b).unwrap(), 300);
+    assert_eq!(decode::<i16>(&b).unwrap(), 300);
+    assert_eq!(encode(&300_u16), b);
+    assert_eq!(encode(&300_i16), b);
+
+    // 100_000 fits a u32 and nothing narrower.
+    let b = [0xce, 0x00, 0x01, 0x86, 0xa0];
+    assert_eq!(decode::<u32>(&b).unwrap(), 100_000);
+    assert!(decode::<u16>(&b).is_err());
+    assert!(decode::<i16>(&b).is_err());
+
+    // Past i64::MAX: the uint64 forms are why read_u64 exists.
+    let big: u64 = (1u64 << 63) + 1;
+    let mut b = vec![0xcf];
+    b.extend(big.to_be_bytes());
+    assert_eq!(decode::<u64>(&b).unwrap(), big);
+    assert!(decode::<i64>(&b).is_err());
+    assert_eq!(encode(&big), b);
+
+    // A negative form under an unsigned member is refused, not wrapped.
+    assert!(decode::<u8>(&[0xe3]).is_err());
+    assert!(decode::<u16>(&[0xd1, 0xff, 0xff]).is_err());
+
+    // Nil is the default, same as every scalar.
+    assert_eq!(decode::<u16>(&[0xc0]).unwrap(), 0);
+    assert_eq!(decode::<i8>(&[0x7f]).unwrap(), 127);
+    assert_eq!(encode(&0_u16), [0x00]);
+    assert_eq!(encode(&(-1_i8)), [0xff]);
+}
+
+#[test]
 fn hostile_input_errors_never_panics() {
     let good = encode(&"hello".to_string());
     // Truncated at every prefix: an error, not a panic.
@@ -204,6 +242,11 @@ fn hostile_input_errors_never_panics() {
     assert!(decode::<String>(&[0xd9, 0xff]).is_err());
     assert!(decode::<Bytes>(&[0xc6, 0xff, 0xff, 0xff, 0xff]).is_err());
     assert!(decode::<Vec<i64>>(&hex("dd00100000")).is_err());
+
+    // A day number outside DateTime's range is an error, not a Date whose
+    // to_timestamp overflows.
+    assert!(decode::<prague_serde::wire::Date>(&hex("ce7fffffff")).is_err());
+    assert!(decode::<prague_serde::wire::Date>(&hex("d0ff")).is_err());
 
     // 0xc1 is MessagePack's reserved marker; nothing accepts it.
     assert!(decode::<i64>(&[0xc1]).is_err());
