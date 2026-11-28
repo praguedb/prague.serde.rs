@@ -4,6 +4,9 @@ Prague's MessagePack wire, both ways: a symmetric [`Encode`] and a zero-alloc
 [`Decode`], with none of the `prague` crate's Kafka or cache machinery. What
 `praguec --lang rust --emit plain` emits code against.
 
+The schemas it decodes for are `.prague` files — the extension is `prague`,
+not protop, and no protop names appear in this crate.
+
 ## The wire
 
 Same bytes as Prague, which are MessagePack with these conventions:

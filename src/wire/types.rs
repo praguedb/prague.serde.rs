@@ -6,7 +6,7 @@ use super::{Decode, Encode, Error, Kind, Reader, Writer};
 /// Lowercase hex digits, uuid's alphabet.
 const HEX: &[u8; 16] = b"0123456789abcdef";
 
-/// A protop `uuid`, a .NET Guid, in RFC 4122 byte order. MessagePack-CSharp
+/// A `uuid`, a .NET Guid, in RFC 4122 byte order. MessagePack-CSharp
 /// writes a Guid member as its 36-character string; a Guid header is
 /// Guid.ToByteArray()'s 16 bytes ([`Uuid::from_dotnet`]).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -112,7 +112,7 @@ impl Encode for Uuid {
     }
 }
 
-/// A protop `bytes`: MessagePack bin.
+/// A `bytes`: MessagePack bin.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct Bytes(pub Vec<u8>);
 
@@ -147,7 +147,7 @@ impl Encode for Bytes {
     }
 }
 
-/// A protop `raw`: one MessagePack value kept as written, for a union arm the
+/// A `raw`: one MessagePack value kept as written, for a union arm the
 /// schema gives no type. [`crate::wire::decode`] reads it further.
 #[derive(Clone, PartialEq, Eq, Hash, Default)]
 pub struct Raw(pub Vec<u8>);

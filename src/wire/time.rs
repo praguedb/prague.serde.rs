@@ -15,7 +15,7 @@ const TICKS_CEILING: i64 = 0x4000_0000_0000_0000;
 const MAX_TICKS: i64 = 3_155_378_975_999_999_999;
 const SECONDS_PER_DAY: i64 = 86_400;
 
-/// A protop `timestamp`, a .NET DateTime, as an instant: UTC ticks, 100 ns
+/// A `timestamp`, a .NET DateTime, as an instant: UTC ticks, 100 ns
 /// each since 0001-01-01. It is an integer so it compares, sorts, hashes and
 /// keys a range index as the instant it is, over DateTime's whole range.
 ///
@@ -172,7 +172,7 @@ impl Encode for Timestamp {
     }
 }
 
-/// A protop `date`, a .NET DateOnly: its day number, days since 0001-01-01,
+/// A `date`, a .NET DateOnly: its day number, days since 0001-01-01,
 /// which is what MessagePack-CSharp writes. An integer, so it sorts, hashes and
 /// keys a range index as the date it is.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -180,6 +180,8 @@ pub struct Date(pub i32);
 
 /// Days from 0001-01-01 to 1970-01-01.
 const UNIX_EPOCH_DAYS: i64 = UNIX_EPOCH_TICKS / TICKS_PER_SECOND / SECONDS_PER_DAY;
+/// 9999-12-31, the last day DateTime and DateOnly hold.
+const MAX_DAY: i32 = 3_652_058;
 
 impl Date {
     /// The civil date y-m-d.
@@ -216,9 +218,17 @@ impl Decode for Date {
         if r.try_nil()? {
             return Ok(Date::default());
         }
-        r.read_i32()
+        let d = r
+            .read_i32()
             .map(Date)
-            .map_err(|e| Error::new(format!("date: {e}")))
+            .map_err(|e| Error::new(format!("date: {e}")))?;
+        // 0001-01-01..9999-12-31 is all DateTime and DateOnly hold; a day
+        // outside it is not a date, and [`Date::to_timestamp`] would overflow.
+        if (0..=MAX_DAY).contains(&d.0) {
+            Ok(d)
+        } else {
+            Err(Error::new(format!("date {d} is outside 0001-01-01..9999-12-31")))
+        }
     }
 }
 
@@ -296,5 +306,6 @@ mod tests {
         assert_eq!(d.to_string(), "1994-05-17");
         assert_eq!(Date::new(1, 1, 1).0, 0);
         assert_eq!(d.to_timestamp().to_civil(), (1994, 5, 17, 0, 0, 0, 0));
+        assert_eq!(Date::new(9999, 12, 31).0, MAX_DAY);
     }
 }
