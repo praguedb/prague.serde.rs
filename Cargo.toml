@@ -1,0 +1,11 @@
+[package]
+name = "prague-serde"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Prague's MessagePack wire, both ways: a symmetric encode and a zero-alloc decode, plain MessagePack consumers included."
+repository = "https://github.com/praguedb/prague.serde.rs"
+publish = false
+
+[dependencies]
+rust_decimal = { version = "1", default-features = false, features = ["std"] }
