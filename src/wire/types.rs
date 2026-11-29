@@ -93,6 +93,11 @@ impl Decode for Uuid {
         if r.try_nil()? {
             return Ok(Uuid::NIL);
         }
+        // A `uuid [bin]` member: MessagePack bin in Guid.ToByteArray() order,
+        // the layout HeadersSerDe uses for a header Guid.
+        if r.peek_kind()? == Kind::Bin {
+            return Uuid::from_dotnet(r.read_bin()?);
+        }
         Uuid::parse(r.read_str()?)
     }
 }

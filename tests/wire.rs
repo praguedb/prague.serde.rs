@@ -102,6 +102,15 @@ fn canonical_bytes_match_messagepack_csharp() {
     assert_eq!(encode(&u), want);
     assert_eq!(decode::<Uuid>(&want).unwrap(), u);
 
+    // A uuid [bin] member: bin 16 in Guid.ToByteArray() order reads to the
+    // same Uuid the string form names, and a bin that is not 16 bytes errors.
+    let mut bin = vec![0xc4, 16];
+    bin.extend(u.to_dotnet());
+    assert_eq!(decode::<Uuid>(&bin).unwrap(), u);
+    let mut bin = vec![0xc4, 15];
+    bin.extend(&u.to_dotnet()[..15]);
+    assert!(decode::<Uuid>(&bin).is_err());
+
     // bytes is bin.
     assert_eq!(encode(&Bytes(vec![1, 2, 3])), hex("c403010203"));
 
